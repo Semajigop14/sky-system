@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- Added validated localStorage persistence for posts, photos, likes, replies, reposts, bookmarks and following. Verified refreshes, malformed records, blocked storage and simulated quota failures in Chrome.
+
 - Added lesson notes, empty source files, and folders for images and icons.
 - Added the welcome heading, sample post and Like button in the HTML lesson.
 - Linked style.css and applied the light-blue theme. Checked the layout in Chrome at 360px and 1280px.

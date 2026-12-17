@@ -31,7 +31,8 @@ The composer renders captions through DOM text nodes. User input never enters HT
 
 ## Next milestones
 
-- [ ] Add account authentication, persistent posts and media storage.
+- [x] Save posts, photos, likes, replies, reposts, bookmarks and following locally. Validate saved data and fall back to samples.
+- [ ] Add account authentication and server-side post and media storage for cross-device access.
 - [ ] Synchronize follow relationships and calculate trends from live activity.
 - [ ] Support nested reply threads and links back to original posts.
 - [ ] Add timed stories with accessible pause, resume and navigation controls.

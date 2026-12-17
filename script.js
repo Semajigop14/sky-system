@@ -19,11 +19,11 @@ const tags = [
   'Nature',
   'DailyInspiration',
 ];
-const following = new Set([1, 2, 3, 4]);
+const storageKey = 'skysystem.feed.v1';
 const followers = new Set([2, 5, 6]);
 const photo = (id) => 'assets/images/' + id + '.webp';
 const handle = (id) => '@' + names[id].toLowerCase().replace(' ', '');
-const posts = [
+const samples = [
   {
     id: 2,
     time: '12m',
@@ -44,6 +44,92 @@ const posts = [
     text: 'My first social media website! #SkySystem #WebDesign',
   },
 ];
+const nonempty = (value) =>
+  typeof value === 'string' && value.trim().length > 0;
+function validPost(post, sample) {
+  if (
+    !post ||
+    !Number.isSafeInteger(post.likes) ||
+    post.likes < 0 ||
+    !Array.isArray(post.replies) ||
+    !post.replies.every(nonempty) ||
+    typeof post.saved !== 'boolean' ||
+    typeof post.reposted !== 'boolean'
+  )
+    return false;
+  if (sample) {
+    return (
+      Object.entries(sample).every(([key, value]) => post[key] === value) &&
+      post.image === sample.image &&
+      post.alt === sample.alt
+    );
+  }
+  return (
+    post.id === 0 &&
+    post.time === 'Just now' &&
+    nonempty(post.text) &&
+    nonempty(post.alt) &&
+    (post.image === null ||
+      (typeof post.image === 'string' &&
+        /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+          post.image,
+        )))
+  );
+}
+
+function loadFeed() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    if (
+      Array.isArray(data?.posts) &&
+      data.posts.length >= samples.length &&
+      // New posts are prepended. The original samples stay at the end.
+      data.posts.every((post, i) =>
+        validPost(post, samples[i + samples.length - data.posts.length]),
+      ) &&
+      Array.isArray(data.following) &&
+      data.following.every(
+        (id) => Number.isInteger(id) && id > 0 && id < names.length,
+      ) &&
+      new Set(data.following).size === data.following.length
+    )
+      return data;
+  } catch {
+    // Invalid JSON or browser storage disabled.
+  }
+  return { posts: samples, following: [1, 2, 3, 4] };
+}
+const feed = loadFeed();
+const posts = feed.posts;
+const following = new Set(feed.following);
+
+function saveFeed() {
+  try {
+    const snapshot = posts.map((post) => ({
+      likes: 0,
+      replies: [],
+      saved: false,
+      reposted: false,
+      ...post,
+    }));
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ posts: snapshot, following: [...following] }),
+    );
+  } catch {
+    const warning =
+      'Storage unavailable or full. New changes will be lost on refresh.';
+    if (dialog.open) {
+      let notice = body.querySelector('[role="alert"]');
+      if (!notice) {
+        notice = el('p');
+        notice.setAttribute('role', 'alert');
+        body.prepend(notice);
+      }
+      notice.textContent = warning;
+    } else announce(warning);
+  }
+}
 let mode = 'For you';
 let photosOnly = false;
 
@@ -115,6 +201,7 @@ function suggestion(id) {
       () => {
         if (following.has(id)) following.delete(id);
         else following.add(id);
+        saveFeed();
         follow.textContent = following.has(id) ? 'Following' : 'Follow';
         follow.setAttribute('aria-label', follow.textContent + ' ' + names[id]);
         if (dialog.open) discovery();
@@ -352,6 +439,7 @@ function card(post) {
       if ($('#title').textContent === 'Bookmarks' && dialog.open) bookmarks();
       else if (dialog.open) render();
       else announce(post.saved ? 'Post bookmarked' : 'Bookmark removed');
+      saveFeed();
     },
     'bookmark',
     'save',
@@ -407,6 +495,7 @@ function card(post) {
     'Like',
     () => {
       post.likes++;
+      saveFeed();
       updateCount();
       if (dialog.open) render();
     },
@@ -431,6 +520,7 @@ function card(post) {
         e.preventDefault();
         if (!input.value.trim()) return;
         post.replies.push(input.value.trim());
+        saveFeed();
         reply.lastChild.textContent = post.replies.length;
         reply.setAttribute('aria-label', 'Reply, ' + post.replies.length);
         form.before(el('p', 'bubble', input.value.trim()));
@@ -454,6 +544,7 @@ function card(post) {
       if (dialog.open) render();
       else
         announce(post.reposted ? 'Reposted to your profile' : 'Repost removed');
+      saveFeed();
     },
     'repeat-2',
     '',
@@ -577,7 +668,19 @@ field.oninput = () => {
   field.style.height = 'auto';
   field.style.height = field.scrollHeight + 'px';
 };
-$('#composer').onsubmit = (event) => {
+// Object URLs expire on reload. Store a bounded, rasterized copy instead.
+function encodePhoto(img) {
+  const scale = Math.min(
+    1,
+    1280 / Math.max(img.naturalWidth, img.naturalHeight),
+  );
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/webp', 0.82);
+}
+$('#composer').onsubmit = async (event) => {
   event.preventDefault();
   const text = field.value.trim();
   if (!text) {
@@ -586,18 +689,31 @@ $('#composer').onsubmit = (event) => {
     field.focus();
     return;
   }
+  const preview = attachment.querySelector('img');
+  let image = null;
+  if (preview) {
+    try {
+      await preview.decode();
+      if (!preview.isConnected || field.value.trim() !== text) return;
+      image = encodePhoto(preview);
+    } catch {
+      $('#error').textContent =
+        'Unable to read this photo. Choose another image.';
+      return;
+    }
+  }
   posts.unshift({
     id: 0,
     text,
     time: 'Just now',
-    image: imageURL,
+    image,
     alt: attachment.querySelector('input')?.value.trim() || text,
   });
-  imageURL = null;
   clearPhoto();
   field.value = '';
   field.oninput();
   photosOnly = false;
   selectFeed('For you');
   announce('Post published');
+  saveFeed();
 };

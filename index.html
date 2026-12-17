@@ -8,14 +8,24 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Welcome to SkySystem</h1>
-    <p>Connect. Share. Discover.</p>
+    <header>
+        <nav aria-label="Main">
+            <a href="#home">Home</a>
+            <a href="#posts">Latest Posts</a>
+        </nav>
+    </header>
 
-    <h2>Latest Posts</h2>
-    <p>My first social media website!</p>
+    <main>
+        <h1 id="home" tabindex="-1">Welcome to SkySystem</h1>
+        <p>Connect. Share. Discover.</p>
 
-    <button id="likeButton">Like</button>
-    <p id="likeCount" aria-live="polite">0 likes</p>
+        <section aria-labelledby="posts">
+            <h2 id="posts" tabindex="-1">Latest Posts</h2>
+            <p>My first social media website!</p>
+            <button id="likeButton">Like</button>
+            <p id="likeCount" aria-live="polite">0 likes</p>
+        </section>
+    </main>
 
     <script src="script.js"></script>
 </body>

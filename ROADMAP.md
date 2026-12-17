@@ -6,3 +6,4 @@
 - [x] JavaScript practice - Link script.js and make a Like button respond to clicks.
 - [x] Flexbox navigation - Link Home and Latest Posts with hover and keyboard focus styles.
 - [x] Review - Test the page on a narrow screen and navigate with the keyboard.
+- [x] CSS Grid - Center a responsive post card and verify keyboard access and Like counts.

@@ -1,29 +1,30 @@
-# SkySystem
+﻿# SkySystem
 
-SkySystem is a social platform in development that brings Twitter-style public conversations and Instagram-inspired photo posts and stories into one feed. The current prototype is a hands-on project for learning HTML, CSS, and JavaScript.
+SkySystem combines Twitter-inspired conversations with Instagram-style photo posts and stories. This HTML, CSS, and JavaScript prototype runs in a browser without a build step.
 
-## Try the current prototype
+## Try it
 
-Open [index.html](index.html) locally in a browser. Use Home and Latest Posts to navigate, then click Like on the sample post. The count resets on refresh.
+Open [index.html](index.html) or serve this folder with `python -m http.server 8173 --bind 127.0.0.1` and visit [localhost](http://127.0.0.1:8173/).
 
-**Lesson 6 is unfinished.** Adding text posts is the next exercise. See the [roadmap](ROADMAP.md) for the practice checklist and the [changelog](CHANGELOG.md) for completed work.
+1. Enter a caption, optionally attach a photo and describe it, then choose **Post**. The new post appears first in **For you**.
+2. Try a blank caption to see the validation message. Enter `<strong>Hello</strong>` to see Lesson 6 render markup as plain text.
+3. Press the heart repeatedly to increment that post's Like count. Reply, bookmark a post, or repost it to your profile.
+4. Open a story, search for a hashtag, or follow a suggested profile. **Following** filters the feed to accounts you follow.
 
-## Product vision
+## Responsive interface
 
-The planned Home feed will put stories from people you follow above a composer for quick updates. Readers will be able to open a discussion from a photo, follow its author, or bookmark the post for later.
+Inter typography, white cards, and a light-blue background (`#E0F2FE`) frame the feed.
 
-- **Publish and discuss** text and photo posts, share stories, and join conversations through replies and reposts.
-- **Connect** through profiles, follower and following lists, and private messaging.
-- **Discover and save** posts through hashtags, trending topics, and personal bookmarks.
-
-## Planned interface
-
-The redesign will keep the light-blue background (`#E0F2FE`), white post cards, and dark text. Inter will be the primary typeface, with a sans-serif fallback. Semibold author names and headings, regular captions, and consistent spacing between actions will make posts easy to scan.
-
-| Desktop column | Purpose |
+| Viewport | Layout |
 | --- | --- |
-| Left | Navigate to Home, Explore, Bookmarks, Messages, and Profile |
-| Center | Browse stories, compose a text or photo post, and read the feed |
-| Right | Discover trending topics, hashtags, and suggested profiles |
+| Above 1050px | Left navigation, central stories, composer and feed, right sidebar with trends and suggested accounts |
+| 681–1050px | Navigation and feed, with discovery in Explore. Navigation collapses to icons at 800px. |
+| Up to 680px | One column with Home, Explore, Create, Messages and Profile in the bottom bar. Find bookmarks in Profile. |
 
-On tablets, the navigation and feed will remain side by side, with discovery in Explore. On phones, a single feed column will sit above a bottom bar with Home, Explore, Create, Messages, and Profile. Create will open the composer, and Profile will include a shortcut to private bookmarks.
+Use Tab to reach the skip link and controls, and Escape to close dialogs. Motion respects the device's reduced-motion preference.
+
+## Prototype limits
+
+All changes live in the current tab and reset on refresh. Profiles, followers, notifications, trending counts and timestamps use sample data. Messages are local previews and never reach another person. There is no account service, database or upload server.
+
+[Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Asset credits](assets/CREDITS.md)
